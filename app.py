@@ -86,6 +86,27 @@ BENCHMARKS = {
     "S&P 500 (États-Unis)": "^GSPC",
 }
 
+def _soft(hex_color: str, alpha: float = 0.22) -> str:
+    r, g, b = (int(hex_color[i:i + 2], 16) for i in (1, 3, 5))
+    return f"rgba({r},{g},{b},{alpha})"
+
+
+ACCENT_SOFT = _soft(SKY)
+_HEART = "M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"
+
+
+def _heart(stroke: str, fill: str = "none") -> str:
+    svg = (f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='{_HEART}' fill='{fill}' "
+           f"stroke='{stroke}' stroke-width='1.8' stroke-linejoin='round'/></svg>")
+    return "data:image/svg+xml," + svg.replace("#", "%23").replace("<", "%3C").replace(">", "%3E")
+
+
+HEART_OUTLINE = _heart(HERO_TEXT_2)
+HEART_HOVER = _heart(HERO_BAD)
+HEART_FILLED = _heart(HERO_BAD, HERO_BAD)
+MUTED_ENC = MUTED.replace("#", "%23")
+SKY_ENC = SKY.replace("#", "%23")
+
 SWATCH_CSS = "".join(
     f'    .st-key-theme [role="radiogroup"] > div:nth-child({i + 1}) label::before '
     f'{{ background: linear-gradient(135deg, {t["HERO"]} 50%, {t["ACCENT"]} 50%); }}\n'
@@ -128,12 +149,13 @@ st.markdown(
     .brand-sub {{ font-size: 12px; color: {MUTED}; }}
 
     /* Bandeau de l'entreprise : le moment fort de l'écran */
-    .hero {{
-        background: {HERO}; border: 1px solid {HAIRLINE}; border-radius: 16px; padding: 28px 32px;
-        display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; align-items: end; margin: 8px 0 16px 0;
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+    .st-key-hero_box {{
+        background: {HERO}; border: 1px solid {HAIRLINE}; border-radius: 16px; padding: 28px 24px 28px 32px;
+        margin: 8px 0 16px 0; box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
         animation: rise 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }}
+    .st-key-hero_box [data-testid="stHorizontalBlock"] {{ align-items: flex-start; }}
+    .hero {{ display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; align-items: end; }}
     .hero-top {{ display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }}
     .ticker {{
         font-size: 12px; font-weight: 500; color: {HERO_TEXT_2}; border: 1px solid {HERO_LINE};
@@ -228,6 +250,16 @@ st.markdown(
     [role="listbox"] [role="option"]:hover {{ background: {RAISED} !important; }}
     .stApp button[kind*="primary"] {{ background: {SKY} !important; border-color: {SKY} !important; }}
     .stApp button[kind*="primary"]:hover {{ filter: brightness(1.08); }}
+    .stApp button[kind="secondary"] {{ background: {CARD} !important; border-color: {HAIRLINE_HOVER} !important; }}
+    .stApp button[kind="secondary"] p {{ color: {TEXT} !important; }}
+    .stApp button[kind="secondary"]:hover {{ border-color: {SKY} !important; }}
+    .stApp [data-testid="stMultiSelect"] [role="group"], .stApp [data-testid="stMultiSelect"] > div > div {{
+        background: {CARD} !important; border-color: {HAIRLINE_HOVER} !important;
+    }}
+    .stApp [data-testid="stMultiSelectTagsContainer"] [role="group"] > span {{
+        background: {RAISED} !important; border: 1px solid {HAIRLINE_HOVER} !important; color: {TEXT} !important;
+    }}
+    .stApp [data-testid="stMultiSelectTagsContainer"] [role="group"] > span * {{ color: {TEXT} !important; fill: {TEXT_2} !important; }}
     .stApp [data-testid="stSlider"] [role="group"] > div > div:first-child {{ background: {SKY} !important; }}
     .stApp [data-testid="stSlider"] [role="group"] > div > div:nth-child(2) {{ background: {SKY} !important; border-color: {SKY} !important; }}
     .stApp [data-testid="stExpander"] details {{ background: {CARD}; border-color: {HAIRLINE}; }}
@@ -272,13 +304,92 @@ st.markdown(
     table.tbl tr.me td {{ color: {TEXT}; font-weight: 500; }}
     table.tbl tr.me td:first-child {{ box-shadow: inset 3px 0 0 {SKY}; color: {TEXT}; }}
 
+
+    /* Pendant un chargement, l'ancienne analyse disparaît au profit du squelette */
+    [data-testid="stMain"] .st-key-hero_box:has([data-stale="true"]),
+    [data-testid="stMain"] [data-stale="true"] {{ display: none !important; }}
+    /* Squelette de chargement */
+    .skel {{ display: grid; gap: 16px; margin-top: 8px; }}
+    .sk {{
+        border: 1px solid {HAIRLINE}; border-radius: 12px;
+        background: linear-gradient(90deg, {CARD} 0%, {RAISED} 50%, {CARD} 100%); background-size: 200% 100%;
+        animation: shimmer 1.3s linear infinite;
+    }}
+    .sk-hero {{ height: 220px; border-radius: 16px; }}
+    .sk-row {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }}
+    .sk-card {{ height: 96px; }}
+    .sk-chart {{ height: 360px; }}
+    @keyframes shimmer {{ from {{ background-position: 100% 0; }} to {{ background-position: -100% 0; }} }}
+    .stApp [data-testid="stProgress"] [role="progressbar"] > div > div > div {{ background: {SKY} !important; }}
+    .stApp [data-testid="stProgress"] [role="progressbar"] > div > div {{ background: {RAISED} !important; }}
+    .stApp [data-testid="stProgress"] p {{ color: {TEXT_2}; font-size: 13px; }}
+
+    /* Pastille qui glisse sous l'option choisie */
+    .st-key-price_view .stButtonGroup > div {{
+        position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; gap: 0;
+        background: {CARD}; border: 1px solid {HAIRLINE_HOVER}; border-radius: 10px; padding: 3px;
+    }}
+    .st-key-price_view .stButtonGroup > div::before {{
+        content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px);
+        background: {RAISED}; border: 1px solid {SKY}; border-radius: 8px;
+        transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }}
+    .st-key-price_view .stButtonGroup > div:has(button:nth-child(2)[aria-checked="true"])::before {{ transform: translateX(100%); }}
+    .stApp .st-key-price_view button[data-variant="segmented_control"],
+    .stApp .st-key-price_view button[data-variant="segmented_control"][aria-checked="true"] {{
+        background: transparent !important; border: none !important; position: relative; z-index: 1; border-radius: 8px;
+    }}
+    .stApp .st-key-price_view button[data-variant="segmented_control"] p {{ transition: color 200ms; }}
+
+    /* Menus qui s'ouvrent depuis leur champ */
+    [role="listbox"] {{ transform-origin: top center; animation: menu-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both; }}
+    @keyframes menu-in {{ from {{ opacity: 0; transform: scale(0.96) translateY(-6px); }} to {{ opacity: 1; transform: none; }} }}
+
+    /* Champs de recherche qui s'illuminent */
+    .st-key-q_main [data-testid="stTextInputRootElement"], .st-key-q_peer [data-testid="stTextInputRootElement"] {{
+        padding-left: 30px; transition: box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='{MUTED_ENC}' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") !important;
+        background-repeat: no-repeat !important; background-position: 10px center !important;
+    }}
+    .st-key-q_main [data-testid="stTextInputRootElement"]:focus-within,
+    .st-key-q_peer [data-testid="stTextInputRootElement"]:focus-within {{
+        box-shadow: 0 0 0 4px {ACCENT_SOFT}; border-color: {SKY} !important;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='{SKY_ENC}' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") !important;
+    }}
+
+    /* Cœur des favoris */
+    .st-key-fav_on button, .st-key-fav_off button {{
+        background: transparent !important; border: 1px solid {HERO_LINE} !important; border-radius: 20px !important;
+        min-height: 40px; width: 40px; padding: 0 !important;
+    }}
+    .st-key-fav_on button p, .st-key-fav_off button p,
+    .st-key-fav_on button span[data-testid="stIconMaterial"], .st-key-fav_off button span[data-testid="stIconMaterial"] {{ display: none; }}
+    .st-key-fav_on button, .st-key-fav_off button {{ position: relative; }}
+    .st-key-fav_on button::after, .st-key-fav_off button::after {{
+        content: ""; position: absolute; inset: 0; background-repeat: no-repeat; background-position: center; background-size: 20px;
+    }}
+    .st-key-fav_off button::after {{ background-image: url("{HEART_OUTLINE}"); transition: transform 160ms; }}
+    .st-key-fav_off button:hover::after {{ background-image: url("{HEART_HOVER}"); transform: scale(1.08); }}
+    .st-key-fav_on button {{ border-color: {HERO_BAD} !important; }}
+    .st-key-fav_on button::after {{ background-image: url("{HEART_FILLED}"); animation: liquid 560ms cubic-bezier(0.22, 1, 0.36, 1) both; }}
+    @keyframes liquid {{
+        0% {{ transform: scale(0.4); opacity: 0.4; }}
+        45% {{ transform: scale(1.25); opacity: 1; }}
+        70% {{ transform: scale(0.92); }}
+        100% {{ transform: scale(1); }}
+    }}
+    .st-key-fav_list button {{ justify-content: flex-start; }}
+    .st-key-fav_list button p {{ font-size: 13px; }}
+
     @keyframes rise {{ from {{ opacity: 0; transform: translateY(8px); }} to {{ opacity: 1; transform: none; }} }}
     @keyframes fade {{ from {{ opacity: 0; }} to {{ opacity: 1; }} }}
     @media (prefers-reduced-motion: reduce) {{
-        .hero, [data-baseweb="tab-panel"] {{ animation: none !important; }}
+        .st-key-hero_box, [data-baseweb="tab-panel"], .sk, [role="listbox"], .st-key-fav_on button {{ animation: none !important; }}
+        .st-key-price_view .stButtonGroup > div::before {{ transition: none !important; }}
     }}
     @media (max-width: 900px) {{
-        .hero {{ grid-template-columns: 1fr; padding: 20px; }}
+        .hero {{ grid-template-columns: 1fr; }}
+        .st-key-hero_box {{ padding: 20px; }}
         .hero-price {{ font-size: 36px; }}
     }}
     </style>
@@ -616,8 +727,114 @@ def signal(value, good, bad, higher_is_better=True):
 
 
 # ---------------------------------------------------------------------------
-# Barre latérale : les paramètres ne rechargent la page qu'au clic sur Analyser
+# Recherche d'entreprises par leur nom (moteur de recherche de Yahoo Finance)
 # ---------------------------------------------------------------------------
+MAIN_EXCHANGES = {"Paris", "NYSE", "NASDAQ", "XETRA", "London", "Amsterdam", "Milan", "Madrid", "Brussels",
+                  "Swiss", "Tokyo", "Toronto", "Lisbon", "Dublin", "Stockholm", "Oslo", "Copenhagen", "Helsinki"}
+
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def search_companies(query: str) -> list[dict]:
+    """Sociétés cotées dont le nom ou le code correspond à la recherche, places principales en premier."""
+    query = query.strip()
+    if len(query) < 2:
+        return []
+    try:
+        quotes = yf.Search(query, max_results=12, news_count=0, lists_count=0, recommended=0,
+                           raise_errors=False).quotes or []
+    except Exception:
+        return []
+    found = []
+    for q in quotes:
+        if q.get("quoteType") != "EQUITY" or not q.get("symbol"):
+            continue
+        found.append({
+            "symbol": q["symbol"],
+            "name": q.get("longname") or q.get("shortname") or q["symbol"],
+            "exchange": q.get("exchDisp", ""),
+        })
+    found.sort(key=lambda c: 0 if c["exchange"] in MAIN_EXCHANGES else 1)
+    return found
+
+
+def short_label(c: dict) -> str:
+    """Libellé court pour les étiquettes de concurrents."""
+    name = c["name"].replace("L'", "").split(",")[0]
+    for suffix in (" S.A.", " SA", " SE", " plc", " Inc.", " Inc", " AG", " N.V.", " Corporation", " Holdings"):
+        name = name.replace(suffix, "")
+    name = name.strip()
+    return f"{name[:18].rstrip()}{'…' if len(name) > 18 else ''} ({c['symbol']})"
+
+
+def company_label(c: dict) -> str:
+    place = f", {c['exchange']}" if c.get("exchange") else ""
+    return f"{c['name']} ({c['symbol']}{place})"
+
+
+# Paramètres appliqués à l'analyse, conservés pendant la visite
+DEFAULT_PEERS = {"RMS.PA": "Hermès (RMS.PA)", "KER.PA": "Kering (KER.PA)", "OR.PA": "L'Oréal (OR.PA)"}
+ss = st.session_state
+ss.setdefault("applied", dict(ticker="MC.PA", label="LVMH Moët Hennessy (MC.PA, Paris)",
+                              peers=list(DEFAULT_PEERS), bench="Automatique", period="5y"))
+ss.setdefault("peer_labels", dict(DEFAULT_PEERS))
+ss.setdefault("peers_sel", list(DEFAULT_PEERS))
+ss.setdefault("favs", {})  # sociétés suivies pendant la visite : code -> nom
+
+
+def toggle_fav(symbol: str, label: str):
+    if symbol in ss.favs:
+        del ss.favs[symbol]
+    else:
+        ss.favs[symbol] = label
+
+
+def open_fav(symbol: str, label: str):
+    ss.applied = dict(ss.applied, ticker=symbol, label=label)
+
+
+@st.fragment
+def params_panel():
+    """Fragment : taper une recherche ne recharge que la barre latérale. L'analyse se relance au clic sur Analyser."""
+    q = st.text_input("Entreprise", key="q_main", placeholder="Nom ou code, par exemple Air Liquide",
+                      help="Tape le nom de la société, puis choisis-la dans la liste")
+    choice = None
+    if q.strip():
+        res = search_companies(q)
+        if res:
+            choice = st.selectbox("Confirmer la société", res, format_func=company_label, key="main_pick")
+        else:
+            st.caption("Aucune société trouvée. Essaie un autre nom ou son code boursier")
+    else:
+        st.caption(f"Analyse en cours : {ss.applied['label']}")
+
+    pq = st.text_input("Ajouter un concurrent", key="q_peer", placeholder="Nom, par exemple Linde")
+    if pq.strip():
+        pres = search_companies(pq)
+        if pres:
+            pick = st.selectbox("Résultat de la recherche", pres, format_func=company_label, key="peer_pick")
+            if st.button("Ajouter aux concurrents", width="stretch"):
+                ss.peer_labels[pick["symbol"]] = short_label(pick)
+                if pick["symbol"] not in ss.peers_sel and len(ss.peers_sel) < 4:
+                    ss.peers_sel = ss.peers_sel + [pick["symbol"]]
+        else:
+            st.caption("Aucune société trouvée pour ce nom")
+    st.multiselect("Concurrents retenus, 4 au maximum", options=list(ss.peer_labels), key="peers_sel",
+                   format_func=lambda s: ss.peer_labels.get(s, s), max_selections=4)
+
+    bench = st.selectbox(
+        "Indice de référence", ["Automatique"] + list(BENCHMARKS), key="bench_sel",
+        help="Sert au calcul du bêta et à la comparaison du cours. Automatique : selon la place de cotation",
+    )
+    per = st.select_slider("Période d'analyse boursière", ["1y", "2y", "3y", "5y"], value="5y", key="period_sel",
+                           format_func=lambda p: "1 an" if p == "1y" else p.replace("y", " ans"))
+    if st.button("Analyser", type="primary", width="stretch"):
+        new = dict(ss.applied, bench=bench, period=per, peers=list(ss.peers_sel))
+        if choice:
+            new.update(ticker=choice["symbol"], label=company_label(choice))
+        ss.applied = new
+        st.rerun(scope="app")
+
+
 with st.sidebar:
     st.markdown(
         '<div class="brand"><span class="brand-mark"></span><div>'
@@ -625,31 +842,22 @@ with st.sidebar:
         '<div class="brand-sub">Sociétés cotées, profil financier et risque</div></div></div>',
         unsafe_allow_html=True,
     )
-    with st.form("params", border=False):
-        ticker = st.text_input(
-            "Code de l'entreprise",
-            value="MC.PA",
-            help="Code Yahoo Finance. Exemples : MC.PA (LVMH), TTE.PA (TotalEnergies), AIR.PA (Airbus), "
-                 "BNP.PA (BNP Paribas), AAPL (Apple)",
-        ).strip().upper()
-        peers_raw = st.text_input("Concurrents, séparés par des virgules", value="RMS.PA, KER.PA, OR.PA")
-        bench_names = list(BENCHMARKS)
-        bench_name = st.selectbox(
-            "Indice de référence",
-            ["Automatique"] + bench_names,
-            help="Sert au calcul du bêta et à la comparaison du cours. Automatique : selon la place de cotation",
-        )
-        period = st.select_slider(
-            "Période d'analyse boursière", ["1y", "2y", "3y", "5y"], value="5y",
-            format_func=lambda p: "1 an" if p == "1y" else p.replace("y", " ans"),
-        )
-        st.form_submit_button("Analyser", type="primary", width="stretch")
+    params_panel()
+    if ss.favs:
+        with st.container(key="fav_list"):
+            st.markdown("<p style='font-size:14px;margin:8px 0 4px'>Mes sociétés</p>", unsafe_allow_html=True)
+            for sym, lab in ss.favs.items():
+                st.button(lab, key=f"fav_go_{sym}", icon=":material/favorite:", width="stretch",
+                          on_click=open_fav, args=(sym, lab))
     st.radio("Thème de l'interface", list(THEMES), key="theme", horizontal=True)
     st.caption("Données Yahoo Finance, mises en cache 1 heure")
 
+ticker = ss.applied["ticker"]
+period = ss.applied["period"]
+bench_name = ss.applied["bench"]
 if bench_name == "Automatique":
     bench_name = default_benchmark(ticker)
-peers = [p.strip().upper() for p in peers_raw.split(",") if p.strip() and p.strip().upper() != ticker][:4]
+peers = [p for p in ss.applied["peers"] if p != ticker][:4]
 
 # ---------------------------------------------------------------------------
 # Chargement
@@ -658,16 +866,25 @@ if not ticker:
     st.info("Saisis le code d'une entreprise dans la barre latérale, puis clique sur Analyser")
     st.stop()
 
-with st.spinner(f"Chargement des données de {ticker}"):
-    prices = load_prices(ticker, period)
-    info, inc, bs, cf = load_company(ticker)
-    bench = load_prices(BENCHMARKS[bench_name], period)
+loading = st.empty()
+with loading.container():
+    bar = st.progress(0.05, text=f"Chargement des cours de {ticker}")
+    st.markdown('<div class="skel"><div class="sk sk-hero"></div><div class="sk-row">'
+                + '<div class="sk sk-card"></div>' * 4 + '</div><div class="sk sk-chart"></div></div>',
+                unsafe_allow_html=True)
+prices = load_prices(ticker, period)
+bar.progress(0.4, text="Chargement des états financiers")
+info, inc, bs, cf = load_company(ticker)
+bar.progress(0.75, text=f"Chargement de l'indice {bench_name.split(' (')[0]}")
+bench = load_prices(BENCHMARKS[bench_name], period)
+bar.progress(1.0, text="Calcul des indicateurs")
+loading.empty()
 
 if prices.empty:
     st.title("Terminal d'analyse financière")
     st.error(
-        f"Aucune donnée trouvée pour « {ticker} ». Vérifie le code sur finance.yahoo.com : "
-        "les actions françaises se terminent par .PA, par exemple MC.PA."
+        f"Aucune donnée de cours trouvée pour « {ticker} ». Choisis une autre ligne dans la liste de "
+        "recherche, de préférence la cotation principale (par exemple Paris pour une société française)."
     )
     st.stop()
 
@@ -705,7 +922,7 @@ stats = [
     (f"Bêta face au {bench_short}", fmt_num(risk["Bêta"]) if risk else "n.d."),
 ]
 stats_html = "".join(f'<div class="hero-stat"><div class="l">{l}</div><div class="v">{v}</div></div>' for l, v in stats)
-st.markdown(
+hero_html = (
     f"""
     <div class="hero">
       <div>
@@ -716,9 +933,16 @@ st.markdown(
       </div>
       <div class="hero-stats">{stats_html}</div>
     </div>
-    """,
-    unsafe_allow_html=True,
+    """
 )
+with st.container(key="hero_box"):
+    h_main, h_fav = st.columns([20, 1], gap="small")
+    h_main.markdown(hero_html, unsafe_allow_html=True)
+    is_fav = ticker in ss.favs
+    fav_label = f"{(info.get('shortName') or name)[:24]} ({ticker})"
+    h_fav.button("Retirer des favoris" if is_fav else "Ajouter aux favoris", key="fav_on" if is_fav else "fav_off",
+                 icon=":material/favorite:", help="Retirer de Mes sociétés" if is_fav else "Ajouter à Mes sociétés",
+                 on_click=toggle_fav, args=(ticker, fav_label))
 
 tab_over, tab_perf, tab_solid, tab_risk, tab_peers = st.tabs(
     ["Vue d'ensemble", "Performance", "Solidité financière", "Risque boursier", "Comparaison"]
@@ -731,7 +955,8 @@ tab_over, tab_perf, tab_solid, tab_risk, tab_peers = st.tabs(
 def price_panel():
     """Fragment : changer d'affichage ne recharge que ce graphique."""
     views = ["Chandeliers, 6 mois", f"Comparé au {bench_short}"]
-    view = st.segmented_control("Affichage du cours", views, default=views[0], label_visibility="collapsed") or views[0]
+    view = st.segmented_control("Affichage du cours", views, default=views[0], label_visibility="collapsed",
+                                key="price_view") or views[0]
     if view == views[0]:
         ohlc = load_ohlc(ticker, "6mo")
         if ohlc.empty:
